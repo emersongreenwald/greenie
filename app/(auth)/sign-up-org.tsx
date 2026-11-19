@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { View, Text, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, Text, KeyboardAvoidingView, Platform, ScrollView, Linking } from 'react-native';
 import { Link, useRouter } from 'expo-router';
 import { signUp, getProfile } from '../../services/auth';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { fonts } from '../../constants/theme';
+import { PRIVACY_POLICY_URL } from '../../lib/links';
 
 export default function SignUpOrg() {
   const router = useRouter();
@@ -87,6 +88,18 @@ export default function SignUpOrg() {
             {error}
           </Text>
         ) : null}
+
+        <Text style={{ fontFamily: fonts.regular }} className="text-[#7e9488] text-xs mb-4 leading-5">
+          by creating an account you agree to the{' '}
+          <Text
+            style={{ fontFamily: fonts.semibold }}
+            className="text-brand"
+            onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}
+          >
+            privacy policy
+          </Text>
+          . new organizations are reviewed before their events appear to students.
+        </Text>
 
         <Button
           label="create account"

@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { signOut } from '../../services/auth';
+import { signOut, deleteAccount } from '../../services/auth';
+import { confirmAction, showMessage } from '../../lib/dialogs';
 import { getOrgPendingLogs } from '../../services/hours';
 import { getOrgOpportunities } from '../../services/opportunities';
 import { useAuthStore } from '../../stores/useAuthStore';
@@ -35,6 +36,25 @@ export default function OrgDashboard() {
     setSession(null);
     setProfile(null);
     router.replace('/(auth)/sign-in');
+  }
+
+  function handleDeleteAccount() {
+    confirmAction(
+      'delete account',
+      'this permanently deletes your organization, its events, and the hours students logged at them. this can\'t be undone.',
+      'delete',
+      async () => {
+        try {
+          await deleteAccount();
+          setSession(null);
+          setProfile(null);
+          router.replace('/(auth)/welcome');
+        } catch (e) {
+          console.error(e);
+          showMessage('could not delete account', 'something went wrong. please try again.');
+        }
+      }
+    );
   }
 
   return (
@@ -105,6 +125,7 @@ export default function OrgDashboard() {
 
       <View className="px-6 mt-auto pb-12">
         <Button label="sign out" variant="danger" onPress={handleSignOut} />
+        <Button label="delete account" variant="danger" onPress={handleDeleteAccount} />
       </View>
     </View>
   );

@@ -8,6 +8,7 @@ interface InputProps extends Pick<TextInputProps,
   | 'autoCorrect'
   | 'keyboardType'
   | 'multiline'
+  | 'editable'
 > {
   placeholder: string;
   value: string;

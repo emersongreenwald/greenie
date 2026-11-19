@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { View, Text, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, Text, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity, Linking } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Link, useRouter } from 'expo-router';
 import { signUp, getProfile } from '../../services/auth';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
-import { fonts } from '../../constants/theme';
+import { colors, fonts } from '../../constants/theme';
+import { PRIVACY_POLICY_URL } from '../../lib/links';
 
 export default function SignUpStudent() {
   const router = useRouter();
@@ -16,12 +18,17 @@ export default function SignUpStudent() {
   const [graduationYear, setGraduationYear] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   async function handleSignUp() {
     setError('');
 
+    if (!agreed) {
+      setError('please confirm you are 13 or older and agree to the privacy policy.');
+      return;
+    }
     if (!schoolName.trim()) {
       setError('please enter your school name.');
       return;
@@ -100,6 +107,31 @@ export default function SignUpStudent() {
           onChangeText={setPassword}
           secureTextEntry
         />
+
+        {/* Under-13 users need verified parental consent (COPPA), so they can't sign up */}
+        <TouchableOpacity
+          className="flex-row items-start gap-2.5 mb-5"
+          onPress={() => setAgreed(!agreed)}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: agreed }}
+        >
+          <Ionicons
+            name={agreed ? 'checkbox' : 'square-outline'}
+            size={20}
+            color={agreed ? colors.brand.default : colors.text.muted}
+          />
+          <Text style={{ fontFamily: fonts.regular }} className="flex-1 text-[#4a5e54] text-sm leading-5">
+            i'm 13 or older and agree to the{' '}
+            <Text
+              style={{ fontFamily: fonts.semibold }}
+              className="text-brand"
+              onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}
+            >
+              privacy policy
+            </Text>
+            .
+          </Text>
+        </TouchableOpacity>
 
         {error ? (
           <Text style={{ fontFamily: fonts.regular }} className="text-[#dc4f4f] text-sm mb-4">

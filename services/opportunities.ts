@@ -3,20 +3,24 @@ import { IS_DEMO } from '../lib/demo';
 import * as demo from './demo/demoDb';
 import type { Opportunity, SignupEntry } from '../types/opportunity';
 
-// Fetches signup counts for any capacity-limited opportunities in the list
-// and attaches them as signup_count. Unlimited opportunities are returned as-is.
+// Local date, not UTC: in New York evenings, UTC has already moved on to tomorrow.
+function localToday(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// Counts come from a database function because students can only read their own sign-ups.
+// Unlimited opportunities are returned as-is.
 async function attachSignupCounts(opps: Opportunity[]): Promise<Opportunity[]> {
   const cappedIds = opps.filter((o) => o.capacity != null).map((o) => o.id);
   if (cappedIds.length === 0) return opps;
 
-  const { data: signupRows } = await supabase
-    .from('opportunity_signups')
-    .select('opportunity_id')
-    .in('opportunity_id', cappedIds);
+  const { data: counts, error } = await supabase.rpc('get_signup_counts', { opportunity_ids: cappedIds });
+  if (error) throw error;
 
   const countMap: Record<string, number> = {};
-  for (const row of signupRows ?? []) {
-    countMap[row.opportunity_id] = (countMap[row.opportunity_id] ?? 0) + 1;
+  for (const row of counts ?? []) {
+    countMap[row.opportunity_id] = Number(row.signup_count);
   }
 
   return opps.map((o) => ({ ...o, signup_count: countMap[o.id] ?? 0 }));
@@ -27,6 +31,7 @@ export async function getOpportunities(): Promise<Opportunity[]> {
   const { data, error } = await supabase
     .from('opportunities')
     .select('*, profiles(full_name, verified)')
+    .gte('date', localToday())
     .order('date', { ascending: true });
   if (error) throw error;
   const verified = (data ?? []).filter((opp: any) => opp.profiles?.verified === true);
@@ -42,15 +47,8 @@ export async function getOpportunity(id: string): Promise<Opportunity> {
     .single();
   if (error) throw error;
 
-  if (data.capacity != null) {
-    const { count } = await supabase
-      .from('opportunity_signups')
-      .select('*', { count: 'exact', head: true })
-      .eq('opportunity_id', id);
-    return { ...data, signup_count: count ?? 0 };
-  }
-
-  return data;
+  const [withCount] = await attachSignupCounts([data]);
+  return withCount;
 }
 
 export async function getOrgOpportunities(orgId: string): Promise<Opportunity[]> {

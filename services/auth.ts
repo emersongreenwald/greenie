@@ -47,3 +47,28 @@ export async function getProfile(userId: string): Promise<Profile> {
   if (error) throw error;
   return data;
 }
+
+// Apple requires in-app account deletion. The database function removes the user's data
+// and their login in one step.
+export async function deleteAccount(): Promise<void> {
+  if (IS_DEMO) return;
+  const { error } = await supabase.rpc('delete_my_account');
+  if (error) throw error;
+  await supabase.auth.signOut();
+}
+
+// Reset uses an emailed code instead of a link, so the app doesn't need deep linking.
+export async function sendPasswordResetCode(email: string): Promise<void> {
+  const { error } = await supabase.auth.resetPasswordForEmail(email);
+  if (error) throw error;
+}
+
+export async function resetPasswordWithCode(email: string, code: string, newPassword: string) {
+  const { data, error } = await supabase.auth.verifyOtp({ email, token: code, type: 'recovery' });
+  if (error) throw error;
+  if (!data.user) throw new Error('reset failed');
+
+  const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
+  if (updateError) throw updateError;
+  return data.user;
+}

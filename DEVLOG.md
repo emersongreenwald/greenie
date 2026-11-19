@@ -4,6 +4,26 @@ Entries are in reverse chronological order. Each entry corresponds to a working 
 
 ---
 
+## 2026-11-18
+
+**What we did**
+Security review and App Store readiness for the school pilot, on the `security-lockdown` branch. Database rules now live in `supabase/migrations/` instead of only in the dashboard.
+
+**Decisions made**
+- Security review found students could edit their own XP, any logged-in user could read every profile, anyone could sign up as a "school," and the XP trigger never worked in the app (it ran with the org's permissions, so RLS silently blocked it). Fixed by making the trigger `SECURITY DEFINER`, adding column-level grants so only the database writes `xp`/`level`/`verified`/`account_type`, and narrowing profile reads by role.
+- Only verified orgs can post events or decide on hours, and a decision is final (so XP can't be awarded twice).
+- Capacity is now counted and enforced in the database (`get_signup_counts`, `enforce_capacity` trigger). Students couldn't see others' sign-ups, so "spots left" was always wrong.
+- Added: password reset with an emailed code (avoids deep linking), 13+ checkbox with privacy policy consent, in-app account deletion (`delete_my_account`), privacy policy at `/privacy.html`, iPhone-only bundle ID `com.emersongreenwald.greenie`, and `eas.json`.
+- Fixed: cards showing the day before the event, past events in discover, and school admins being routed to the org dashboard.
+
+**Challenges**
+- The XP bug went unnoticed because testing in the Supabase dashboard runs as an admin, which skips every rule. Test permissions as the real user.
+
+**Next steps**
+Run both migrations, test as a student, an unverified org, and a verified org, then the first EAS build to TestFlight.
+
+---
+
 ## 2026-10-11
 
 **What we did**

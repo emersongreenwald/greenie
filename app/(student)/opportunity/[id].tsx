@@ -57,7 +57,7 @@ export default function OpportunityDetail() {
 
   if (!opportunity) return null;
 
-  const date = new Date(opportunity.date).toLocaleDateString('en-US', {
+  const date = new Date(opportunity.date + 'T12:00:00').toLocaleDateString('en-US', {
     weekday: 'long',
     year: 'numeric',
     month: 'long',

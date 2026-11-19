@@ -6,6 +6,7 @@ import { useAuthStore } from '../../stores/useAuthStore';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { fonts } from '../../constants/theme';
+import { homeRouteFor } from '../../lib/routes';
 
 export default function SignIn() {
   const router = useRouter();
@@ -23,11 +24,7 @@ export default function SignIn() {
       const user = await signIn(email.trim(), password);
       const profile = await getProfile(user.id);
       setProfile(profile);
-      if (profile.account_type === 'student') {
-        router.replace('/(student)/discover');
-      } else {
-        router.replace('/(org)/dashboard');
-      }
+      router.replace(homeRouteFor(profile.account_type));
     } catch (e) {
       setError((e as any)?.message || String(e));
     } finally {
@@ -81,6 +78,10 @@ export default function SignIn() {
           onPress={handleSignIn}
           loading={loading}
         />
+
+        <Link href="/(auth)/forgot-password" className="self-center mt-4">
+          <Text style={{ fontFamily: fonts.medium }} className="text-[#7e9488] text-sm">forgot password?</Text>
+        </Link>
 
         <View className="flex-row justify-center flex-wrap gap-1 mt-6">
           <Text style={{ fontFamily: fonts.regular }} className="text-[#7e9488] text-sm">new here?</Text>

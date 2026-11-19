@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { View, Text, ScrollView, ActivityIndicator, TouchableOpacity, Animated, Easing } from 'react-native';
-import { confirmAction } from '../../lib/dialogs';
+import { confirmAction, showMessage } from '../../lib/dialogs';
 import { USE_NATIVE_DRIVER } from '../../lib/animation';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { signOut, getProfile } from '../../services/auth';
+import { signOut, getProfile, deleteAccount } from '../../services/auth';
 import { getSignedUpOpportunities } from '../../services/opportunities';
 import { getStudentHourLogs } from '../../services/hours';
 import { cancelSignup } from '../../services/opportunities';
@@ -98,6 +98,25 @@ export default function StudentDashboard() {
     setSession(null);
     setProfile(null);
     router.replace('/(auth)/sign-in');
+  }
+
+  function handleDeleteAccount() {
+    confirmAction(
+      'delete account',
+      'this permanently deletes your account, hours, and xp. this can\'t be undone.',
+      'delete',
+      async () => {
+        try {
+          await deleteAccount();
+          setSession(null);
+          setProfile(null);
+          router.replace('/(auth)/welcome');
+        } catch (e) {
+          console.error(e);
+          showMessage('could not delete account', 'something went wrong. please try again.');
+        }
+      }
+    );
   }
 
   if (loading || !profile) {
@@ -306,6 +325,7 @@ export default function StudentDashboard() {
       {/* Sign out */}
       <View className="px-6 mt-10">
         <Button label="sign out" variant="danger" onPress={handleSignOut} />
+        <Button label="delete account" variant="danger" onPress={handleDeleteAccount} />
       </View>
     </ScrollView>
   );

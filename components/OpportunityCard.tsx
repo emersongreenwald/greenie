@@ -8,7 +8,7 @@ interface OpportunityCardProps {
 }
 
 export function OpportunityCard({ opportunity }: OpportunityCardProps) {
-  const date = new Date(opportunity.date).toLocaleDateString('en-US', {
+  const date = new Date(opportunity.date + 'T12:00:00').toLocaleDateString('en-US', {
     weekday: 'short',
     month: 'long',
     day: 'numeric',
