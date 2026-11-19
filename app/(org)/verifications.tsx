@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { getOrgPendingLogs, verifyHourLog, rejectHourLog } from '../../services/hours';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { colors, fonts, shadows } from '../../constants/theme';
+import { showMessage } from '../../lib/dialogs';
 import type { HourLog } from '../../types/hours';
 
 export default function OrgVerifications() {
@@ -31,6 +32,7 @@ export default function OrgVerifications() {
       setLogs((prev) => prev.filter((l) => l.id !== logId));
     } catch (e) {
       console.error(e);
+      showMessage('could not verify', 'something went wrong. please try again.');
     } finally {
       setActionLoading(null);
     }
@@ -43,6 +45,7 @@ export default function OrgVerifications() {
       setLogs((prev) => prev.filter((l) => l.id !== logId));
     } catch (e) {
       console.error(e);
+      showMessage('could not reject', 'something went wrong. please try again.');
     } finally {
       setActionLoading(null);
     }
