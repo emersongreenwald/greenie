@@ -7,7 +7,7 @@
 --   * Only the database awards XP. Students and orgs can't write xp, level, streak,
 --     verified, or account_type.
 --   * Profiles are private: students see themselves, everyone sees org profiles,
---     verified orgs see students who joined their events, verified schools see their own students.
+--     and verified orgs see students who joined their events. (School accounts are post-MVP.)
 --   * Students can only log 0-24 hours, and only for events they signed up for.
 --   * Only verified orgs can post events or decide on hour logs, and a decision is final.
 
@@ -30,18 +30,8 @@ as $$
   );
 $$;
 
-create or replace function private.verified_school_name()
-returns text
-language sql stable security definer set search_path = ''
-as $$
-  select school_name from public.profiles
-  where id = auth.uid() and account_type = 'school' and verified is true;
-$$;
-
 revoke all on function private.is_verified_org() from public;
-revoke all on function private.verified_school_name() from public;
 grant execute on function private.is_verified_org() to authenticated;
-grant execute on function private.verified_school_name() to authenticated;
 
 -- ── XP trigger ───────────────────────────────────────────────────────────
 -- It ran with the verifying org's permissions, so RLS silently blocked the update to the
@@ -111,11 +101,7 @@ create policy "Verified orgs read students who joined their events" on public.pr
     )
   );
 
-create policy "Verified schools read their own students" on public.profiles
-  for select to authenticated
-  using (account_type = 'student' and school_name = private.verified_school_name());
-
--- School admins are created by hand, never through sign-up
+-- account_type is an enum of only 'student' and 'org'; school accounts are post-MVP
 create policy "Create own student or org profile" on public.profiles
   for insert to authenticated
   with check (id = auth.uid() and account_type in ('student', 'org'));
@@ -184,18 +170,6 @@ create policy "Orgs read logs for their events" on public.hour_logs
     select 1 from public.opportunities o
     where o.id = hour_logs.opportunity_id and o.org_id = auth.uid()
   ));
-
-create policy "Verified schools read their students' verified logs" on public.hour_logs
-  for select to authenticated
-  using (
-    status = 'verified'
-    and exists (
-      select 1 from public.profiles p
-      where p.id = hour_logs.student_id
-        and p.account_type = 'student'
-        and p.school_name = private.verified_school_name()
-    )
-  );
 
 create policy "Students log hours for events they joined" on public.hour_logs
   for insert to authenticated
