@@ -4,6 +4,22 @@ Entries are in reverse chronological order. Each entry corresponds to a working 
 
 ---
 
+## 2026-11-22
+
+**What we did**
+Upgraded to Expo SDK 58 (the App Store's Expo Go only runs the latest SDK). Set up Gmail SMTP so password reset codes send from greeniehq@gmail.com. Ran an end-to-end script against the real database: 27 checks covering the full student/org flow and the cheats the rules should block.
+
+**Decisions made**
+Tested the database with a script instead of tapping through by hand, so attacks (self-awarded XP, self-verified hours, XP farming) get tested too.
+
+**Challenges**
+The script caught that no student could log hours: the "log once" policy queried hour_logs from inside an hour_logs policy (infinite recursion). Fixed with a private helper function, the same pattern as is_verified_org. Supabase's template editor also showed unsaved text, so the template looked right while the old one was still sending.
+
+**Next steps**
+Quick visual pass on the phone, then EAS build and TestFlight.
+
+---
+
 ## 2026-11-18
 
 **What we did**
