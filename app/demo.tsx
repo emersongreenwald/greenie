@@ -14,7 +14,7 @@ export default function DemoPicker() {
 
   function enterAs(role: 'student' | 'org') {
     setProfile(signInAsDemo(role));
-    router.replace(role === 'student' ? '/(student)/discover' : '/(org)/dashboard');
+    router.replace(role === 'student' ? '/(student)/(tabs)/discover' : '/(org)/dashboard');
   }
 
   return (

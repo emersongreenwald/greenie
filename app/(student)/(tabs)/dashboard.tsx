@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { View, Text, ScrollView, ActivityIndicator, TouchableOpacity, Animated, Easing } from 'react-native';
-import { confirmAction, showMessage } from '../../lib/dialogs';
-import { USE_NATIVE_DRIVER } from '../../lib/animation';
+import { confirmAction, showMessage } from '../../../lib/dialogs';
+import { USE_NATIVE_DRIVER } from '../../../lib/animation';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { signOut, getProfile, deleteAccount } from '../../services/auth';
-import { getSignedUpOpportunities } from '../../services/opportunities';
-import { getStudentHourLogs } from '../../services/hours';
-import { cancelSignup } from '../../services/opportunities';
-import { useAuthStore } from '../../stores/useAuthStore';
-import { XPBar } from '../../components/ui/XPBar';
-import { Button } from '../../components/ui/Button';
-import { colors, fonts, shadows } from '../../constants/theme';
-import type { Opportunity } from '../../types/opportunity';
-import type { HourLog } from '../../types/hours';
+import { signOut, getProfile, deleteAccount } from '../../../services/auth';
+import { getSignedUpOpportunities } from '../../../services/opportunities';
+import { getStudentHourLogs } from '../../../services/hours';
+import { cancelSignup } from '../../../services/opportunities';
+import { useAuthStore } from '../../../stores/useAuthStore';
+import { XPBar } from '../../../components/ui/XPBar';
+import { Button } from '../../../components/ui/Button';
+import { colors, fonts, shadows } from '../../../constants/theme';
+import type { Opportunity } from '../../../types/opportunity';
+import type { HourLog } from '../../../types/hours';
 
 export default function StudentDashboard() {
   const router = useRouter();

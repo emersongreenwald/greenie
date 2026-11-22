@@ -12,7 +12,7 @@ export function DemoBanner() {
   function switchView() {
     if (profile) saveDemoSession(profile);
     setProfile(signInAsDemo(otherRole));
-    router.replace(otherRole === 'student' ? '/(student)/dashboard' : '/(org)/dashboard');
+    router.replace(otherRole === 'student' ? '/(student)/(tabs)/dashboard' : '/(org)/dashboard');
   }
 
   return (

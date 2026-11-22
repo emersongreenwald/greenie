@@ -78,7 +78,7 @@ export default function LogHours() {
         </Text>
         <Button
           label="back to profile"
-          onPress={() => router.replace('/(student)/dashboard')}
+          onPress={() => router.dismissTo('/(student)/(tabs)/dashboard')}
         />
       </View>
     );

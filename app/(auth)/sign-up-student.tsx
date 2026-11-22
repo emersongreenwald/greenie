@@ -47,7 +47,7 @@ export default function SignUpStudent() {
       });
       const profile = await getProfile(user.id);
       setProfile(profile);
-      router.replace('/(student)/discover');
+      router.replace('/(student)/(tabs)/discover');
     } catch (e) {
       setError((e as any)?.message || String(e));
     } finally {

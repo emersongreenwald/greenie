@@ -1,5 +1,6 @@
 import '../global.css';
 import { Stack } from 'expo-router';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useEffect } from 'react';
 import { useAuthStore } from '../stores/useAuthStore';
 import { PhoneFrame } from '../components/PhoneFrame';
@@ -32,9 +33,11 @@ export default function RootLayout() {
   if (!fontsLoaded) return null;
 
   return (
-    <PhoneFrame>
-      {IS_DEMO && <DemoBanner />}
-      <Stack screenOptions={{ headerShown: false }} />
-    </PhoneFrame>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <PhoneFrame>
+        {IS_DEMO && <DemoBanner />}
+        <Stack screenOptions={{ headerShown: false }} />
+      </PhoneFrame>
+    </GestureHandlerRootView>
   );
 }
