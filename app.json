@@ -39,6 +39,17 @@
           "imageWidth": 200
         }
       ]
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "c96d9455-e7ab-4f29-ae1c-ddff088a9f85"
+      }
+    },
+    "owner": "emerson124"
   }
 }
