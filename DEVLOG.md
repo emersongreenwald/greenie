@@ -4,6 +4,24 @@ Entries are in reverse chronological order. Each entry corresponds to a working 
 
 ---
 
+## 2026-12-12
+
+**What we did**
+Apple Developer account approved. Logged into EAS and linked the project. Created a separate production Supabase project (greenie-prod), copied the dev database's structure into it with pg_dump (`supabase/schema.sql`, no data), and set up its auth settings: confirm email off, Gmail SMTP, and a reset-password template that sends a code. Saved the production Supabase URL and publishable key to EAS's production environment.
+
+**Decisions made**
+- Real students get their own database, separate from test data. Dev `.env` still points at the old project.
+- The dump was cleaned for a fresh project: removed things Supabase creates itself and revoked the default table grants before creating tables, so the RLS lockdown carries over.
+
+**Challenges**
+- The original tables were never saved in the repo, only in the dashboard. `schema.sql` fixes that.
+- Auth settings (SMTP, templates, confirm email) live in the dashboard, not the database, so they had to be copied by hand.
+
+**Next steps**
+Run `eas build -p ios --profile production` with a parent present for the Apple login, then `eas submit` to TestFlight.
+
+---
+
 ## 2026-11-22
 
 **What we did**
